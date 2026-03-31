@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta del Clima</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e3c72, #2a5298, #4a90d9);
+      color: #fff;
+    }
+
+    .container {
+      text-align: center;
+      width: 90%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.8;
+      margin-bottom: 2rem;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 2rem;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .search-box input::placeholder { color: rgba(255, 255, 255, 0.6); }
+
+    .search-box button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-box button:hover { background: rgba(255, 255, 255, 0.4); }
+
+    .weather-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 2rem;
+      display: none;
+    }
+
+    .weather-card.visible { display: block; }
+
+    .city-name {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .weather-icon {
+      font-size: 4rem;
+      margin: 0.5rem 0;
+    }
+
+    .temperature {
+      font-size: 3rem;
+      font-weight: 700;
+    }
+
+    .description {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 1.5rem;
+      text-transform: capitalize;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .detail-item {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .error {
+      background: rgba(255, 80, 80, 0.25);
+      border-radius: 12px;
+      padding: 1rem;
+      display: none;
+    }
+
+    .error.visible { display: block; }
+
+    .loading {
+      display: none;
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
+
+    .loading.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Clima</h1>
+    <p class="subtitle">Ingresa una ciudad para consultar el clima actual</p>
+
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Ej: Ciudad de México" />
+      <button id="searchBtn">Buscar</button>
+    </div>
+
+    <div class="loading" id="loading">Consultando clima...</div>
+
+    <div class="error" id="error">
+      No se encontró la ciudad. Verifica el nombre e intenta de nuevo.
+    </div>
+
+    <div class="weather-card" id="weatherCard">
+      <div class="city-name" id="cityName"></div>
+      <div class="weather-icon" id="weatherIcon"></div>
+      <div class="temperature" id="temperature"></div>
+      <div class="description" id="description"></div>
+      <div class="details">
+        <div class="detail-item">
+          <div class="detail-label">Sensación</div>
+          <div class="detail-value" id="feelsLike"></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Humedad</div>
+          <div class="detail-value" id="humidity"></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Viento</div>
+          <div class="detail-value" id="wind"></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Visibilidad</div>
+          <div class="detail-value" id="visibility"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEATHER_ICONS = {
+      "113": "☀️", "116": "⛅", "119": "☁️", "122": "☁️",
+      "143": "🌫️", "176": "🌦️", "179": "🌨️", "182": "🌧️",
+      "185": "🌧️", "200": "⛈️", "227": "🌨️", "230": "❄️",
+      "248": "🌫️", "260": "🌫️", "263": "🌦️", "266": "🌧️",
+      "281": "🌧️", "284": "🌧️", "293": "🌦️", "296": "🌧️",
+      "299": "🌧️", "302": "🌧️", "305": "🌧️", "308": "🌧️",
+      "311": "🌧️", "314": "🌧️", "317": "🌧️", "320": "🌨️",
+      "323": "🌨️", "326": "🌨️", "329": "❄️", "332": "❄️",
+      "335": "❄️", "338": "❄️", "350": "🌧️", "353": "🌦️",
+      "356": "🌧️", "359": "🌧️", "362": "🌧️", "365": "🌧️",
+      "368": "🌨️", "371": "❄️", "374": "🌧️", "377": "🌧️",
+      "386": "⛈️", "389": "⛈️", "392": "⛈️", "395": "❄️"
+    };
+
+    const cityInput = document.getElementById("cityInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const weatherCard = document.getElementById("weatherCard");
+    const errorDiv = document.getElementById("error");
+    const loadingDiv = document.getElementById("loading");
+
+    async function fetchWeather(city) {
+      weatherCard.classList.remove("visible");
+      errorDiv.classList.remove("visible");
+      loadingDiv.classList.add("visible");
+
+      try {
+        const res = await fetch(
+          `https://wttr.in/${encodeURIComponent(city)}?format=j1`
+        );
+
+        if (!res.ok) throw new Error("City not found");
+
+        const data = await res.json();
+        const current = data.current_condition[0];
+        const area = data.nearest_area[0];
+
+        const cityLabel = area.areaName[0].value;
+        const country = area.country[0].value;
+
+        document.getElementById("cityName").textContent =
+          `${cityLabel}, ${country}`;
+        document.getElementById("weatherIcon").textContent =
+          WEATHER_ICONS[current.weatherCode] || "🌡️";
+        document.getElementById("temperature").textContent =
+          `${current.temp_C}°C`;
+        document.getElementById("description").textContent =
+          current.lang_es?.[0]?.value || current.weatherDesc[0].value;
+        document.getElementById("feelsLike").textContent =
+          `${current.FeelsLikeC}°C`;
+        document.getElementById("humidity").textContent =
+          `${current.humidity}%`;
+        document.getElementById("wind").textContent =
+          `${current.windspeedKmph} km/h`;
+        document.getElementById("visibility").textContent =
+          `${current.visibility} km`;
+
+        weatherCard.classList.add("visible");
+      } catch {
+        errorDiv.classList.add("visible");
+      } finally {
+        loadingDiv.classList.remove("visible");
+      }
+    }
+
+    searchBtn.addEventListener("click", () => {
+      const city = cityInput.value.trim();
+      if (city) fetchWeather(city);
+    });
+
+    cityInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const city = cityInput.value.trim();
+        if (city) fetchWeather(city);
+      }
+    });
+  </script>
+</body>
+</html>
