@@ -13,8 +13,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #0a2810, #11401a, #1a5030);
-      color: #fff;
+      background: #ffffff;
+      color: #333;
     }
 
     .container {
@@ -47,29 +47,31 @@
       border-radius: 8px;
       font-size: 1rem;
       outline: none;
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
+      background: rgba(0, 0, 0, 0.08);
+      color: #333;
+      border: 1px solid #ddd;
       backdrop-filter: blur(4px);
     }
 
-    .search-box input::placeholder { color: rgba(255, 255, 255, 0.6); }
+    .search-box input::placeholder { color: rgba(0, 0, 0, 0.4); }
 
     .search-box button {
       padding: 12px 20px;
       border: none;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.25);
-      color: #fff;
+      background: rgba(0, 0, 0, 0.1);
+      color: #333;
       font-size: 1rem;
       cursor: pointer;
       transition: background 0.2s;
     }
 
-    .search-box button:hover { background: rgba(255, 255, 255, 0.4); }
+    .search-box button:hover { background: rgba(0, 0, 0, 0.18); }
 
     .weather-card {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.04);
       backdrop-filter: blur(12px);
+      border: 1px solid #eee;
       border-radius: 16px;
       padding: 2rem;
       display: none;
@@ -107,7 +109,7 @@
     }
 
     .detail-item {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.05);
       border-radius: 10px;
       padding: 12px;
     }
@@ -124,7 +126,8 @@
     }
 
     .error {
-      background: rgba(255, 80, 80, 0.25);
+      background: rgba(255, 80, 80, 0.15);
+      color: #cc0000;
       border-radius: 12px;
       padding: 1rem;
       display: none;
